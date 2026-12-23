@@ -1,2 +1,2 @@
---platform=linux/amd64  guovern/iptv-api:latest
+--platform=linux/amd64  akiralereal/iptv:latest
 
