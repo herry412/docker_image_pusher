@@ -25,6 +25,7 @@ jobs:
         echo "Before freeing up disk space"
         echo "=============================================================================="
         df -hT
+        df -i
         echo "=============================================================================="
 
     # 增加可用磁盘空间
@@ -32,7 +33,7 @@ jobs:
       uses: easimon/maximize-build-space@master
       with:
 
-        root-reserve-mb: 2048
+        root-reserve-mb: 4096
         swap-size-mb: 128
         remove-dotnet: 'true'
         remove-haskell: 'true'
@@ -49,6 +50,7 @@ jobs:
         echo "Free up disk space complete"
         echo "=============================================================================="
         df -hT
+        df -i
         echo "=============================================================================="
 
     - name: Checkout Code
@@ -113,6 +115,10 @@ jobs:
             platform=$(echo "$line" | awk -F'--platform[ =]' '{if (NF>1) print $2}' | awk '{print $1}')
             echo "docker pull $line"
             docker pull $line
+            echo "Disk usage after pull"
+            df -hT / /var/lib/docker
+            df -i / /var/lib/docker
+            docker system df
             echo "platform is $platform"
             # 如果存在架构信息 将架构信息拼到镜像名称前面
             if [ -z "$platform" ]; then
@@ -150,12 +156,14 @@ jobs:
             echo "开始清理磁盘空间"
             echo "=============================================================================="
             df -hT
+        df -i
             echo "=============================================================================="
             docker rmi $image
             docker rmi $new_image
             echo "磁盘空间清理完毕"
             echo "=============================================================================="
             df -hT
+        df -i
             echo "=============================================================================="     
             
         done < images.txt
